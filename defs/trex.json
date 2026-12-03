@@ -1,7 +1,7 @@
 {
     "name": "TRex",
     "type": "dynamic",
-    "description": "Replace this string with a description",
+    "description": "Player-controlled runner.",
     "shape": [
         { "x": -15, "y": -20 },
         { "x": 15, "y": -20 },

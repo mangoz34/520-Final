@@ -1,7 +1,7 @@
 {
     "name": "heart",
     "type": "dynamic",
-    "description": "Replace this string with a description",
+    "description": "Collectible that restores one life.",
     "shape": [
         { "x": 0, "y": -10 },
         { "x": 15, "y": -5 },

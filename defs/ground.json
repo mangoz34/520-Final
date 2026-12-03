@@ -1,7 +1,7 @@
 {
     "name": "ground",
     "type": "static",
-    "description": "Replace this string with a description",
+    "description": "Track surface.",
     "shape": [
         { "x": -500, "y": -10 },
         { "x": 500, "y": -10 },
@@ -14,6 +14,6 @@
         "rotational": 0
     },
     "sensors": [],
-    "mass": 1,    
+    "mass": 1,
     "controller": "lib/ground.so"
 }

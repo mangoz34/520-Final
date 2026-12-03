@@ -1,7 +1,7 @@
 {
     "name": "star",
     "type": "dynamic",
-    "description": "Replace this string with a description",
+    "description": "Collectible that multiplies the current score.",
     "shape": [
         { "x": 0, "y": -15 },
         { "x": 14, "y": -5 },
