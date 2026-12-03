@@ -1,7 +1,7 @@
 {
     "name": "game_manager",
     "type": "dynamic",
-    "description": "Replace this string with a description",
+    "description": "Round events and pooled item scheduling.",
     "shape": [
         { "x": -10, "y": 10 },
         { "x": 10, "y": 10 },
@@ -14,6 +14,6 @@
       "rotational": 600
     },
     "sensors": [],
-    "mass": 1,    
+    "mass": 1,
     "controller": "lib/game_manager.so"
 }

@@ -1,140 +1,86 @@
 #ifndef SCOREBOARD_H
 #define SCOREBOARD_H
 
-#include "enviro.h"
-#include <string>
 #include <chrono>
+#include <string>
+
+#include "enviro.h"
+#include "game_rules.h"
 
 using namespace enviro;
 
-/**
- * @brief Process controller for the primary Scoreboard.
- * Manages game time, scores, global speed-up events, and background visual effects.
- */
 class ScoreController : public Process, public AgentInterface {
-    double score_ticks;
-    std::chrono::time_point<std::chrono::high_resolution_clock> start_time;
-    bool is_playing;
-    bool is_game_over;
-
-    int final_time;
-    int final_score;
-    int next_speed_threshold;
-
-    /// @brief Flag to track the current background theme (white/gray toggle).
-    bool is_dark_mode;
+    using Clock = std::chrono::steady_clock;
 
 public:
-    /**
-     * @brief Constructs a new ScoreController and initializes tracking variables.
-     */
-    ScoreController() : Process(), score_ticks(0.0), is_playing(false), is_game_over(false), final_time(0), final_score(0), next_speed_threshold(500), is_dark_mode(false) {}
-
-    /**
-     * @brief Initializes event listeners for game progression, scoring, and visual effects.
-     */
-    void init() {
-        watch("keydown", [this](Event& e) {
-            std::string key = e.value()["key"];
-            if (key == " " && !is_playing && !is_game_over) {
-                is_playing = true;
-                start_time = std::chrono::high_resolution_clock::now();
-
-                /// @brief Ensures the background is white when the game starts,
-                /// adding a 1-second smooth CSS transition.
-                decorate("<style>body { background-color: white; transition: background-color 1s ease; }</style>");
-            }
+    void init() override {
+        watch("game_start", [this](Event&) {
+            playing_ = true;
+            start_time_ = Clock::now();
+            score_ = 0;
+            next_threshold_ = runner::difficulty_step;
+            dark_ = false;
+            update_theme();
+            show_score(0);
         });
-
-        watch("game_over", [this](Event& e) {
-            if (!is_game_over) {
-                is_game_over = true;
-                auto current_time = std::chrono::high_resolution_clock::now();
-                final_time = std::chrono::duration_cast<std::chrono::seconds>(current_time - start_time).count();
-                final_score = (int)score_ticks;
-            }
+        watch("game_over", [this](Event&) {
+            if (!playing_) return;
+            playing_ = false;
+            show_score(elapsed_seconds());
         });
-
-        watch("game_restart", [this](Event& e) {
-            is_game_over = false;
-            is_playing = false;
-            score_ticks = 0.0;
-            final_time = 0;
-            final_score = 0;
-            next_speed_threshold = 500;
-            is_dark_mode = false;
-
-            /// @brief Resets the background to white when restarting the game.
-            decorate("<style>body { background-color: white; transition: background-color 1s ease; }</style>");
-        });
-
-        watch("multiply_score", [this](Event& e) {
-            if (is_playing) {
-                score_ticks *= 1.1;
-            }
+        watch("multiply_score", [this](Event&) {
+            if (playing_) score_ *= 1.1;
         });
     }
 
-    void start() {}
+    void start() override { show_score(0); }
+    void stop() override {}
 
-    /**
-     * @brief Core update loop for UI rendering and difficulty curve progression.
-     */
-    void update() {
-        if (is_game_over) {
-            std::string text = "Time: " + std::to_string(final_time) + "s   |   Score: " + std::to_string(final_score);
-            label(text, -85, -30);
-            return;
-        }
+    void update() override {
+        if (!playing_) return;
 
-        if (!is_playing) {
-            std::string text = "Time: 0s   |   Score: 0";
-            label(text, -85, -30);
-            return;
-        }
-
-        score_ticks += 1.0;
-
-        /**
-         * @brief Difficulty Curve & Visual Feedback Mechanic.
-         * Every 500 points, it emits a speed_up event and toggles the background color
-         * between white and gray to simulate a "day/night" progression cycle.
-         */
-        while (score_ticks >= next_speed_threshold) {
+        score_ += 1.0;
+        while (score_ >= next_threshold_) {
+            next_threshold_ += runner::difficulty_step;
+            dark_ = !dark_;
             emit(Event("speed_up"));
-            next_speed_threshold += 500;
-
-            is_dark_mode = !is_dark_mode;
-            if (is_dark_mode) {
-                /// @brief Switches to a cool gray background.
-                decorate("<style>body { background-color: #dddddd; transition: background-color 1s ease; }</style>");
-            } else {
-                /// @brief Switches back to the white background.
-                decorate("<style>body { background-color: white; transition: background-color 1s ease; }</style>");
-            }
         }
-
-        auto current_time = std::chrono::high_resolution_clock::now();
-        int time_sec = std::chrono::duration_cast<std::chrono::seconds>(current_time - start_time).count();
-
-        std::string display_text = "Time: " + std::to_string(time_sec) + "s   |   Score: " + std::to_string((int)score_ticks);
-        label(display_text, -85, -30);
+        update_theme();
+        show_score(elapsed_seconds());
     }
 
-    void stop() {}
+private:
+    int elapsed_seconds() const {
+        return std::chrono::duration_cast<std::chrono::seconds>(Clock::now() - start_time_).count();
+    }
+
+    void show_score(int seconds) {
+        label("Time: " + std::to_string(seconds) + "s   |   Score: " +
+              std::to_string(static_cast<int>(score_)), -85, -30);
+    }
+
+    void update_theme() {
+        decorate(dark_
+            ? "<style>body { background-color: #ddd; transition: background-color 1s ease; }</style>"
+            : "<style>body { background-color: white; transition: background-color 1s ease; }</style>");
+    }
+
+    Clock::time_point start_time_;
+    double score_ = 0;
+    int next_threshold_ = runner::difficulty_step;
+    bool playing_ = false;
+    bool dark_ = false;
 };
 
-/**
- * @brief The ScoreBoard agent responsible for global state tracking and UI overlays.
- */
 class ScoreBoard : public Agent {
 public:
     ScoreBoard(json spec, World& world) : Agent(spec, world) {
-        add_process(c);
+        add_process(controller_);
         prevent_rotation();
     }
+
 private:
-    ScoreController c;
+    ScoreController controller_;
 };
 
 DECLARE_INTERFACE(ScoreBoard)

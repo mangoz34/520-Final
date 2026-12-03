@@ -1,6 +1,6 @@
 {
 
-    "name": "My Enviro Project",
+    "name": "Enviro T-Rex Runner",
     "ip": "0.0.0.0",
     "port": 8765,
 
@@ -10,7 +10,7 @@
         {
             "definition": "defs/trex.json",
             "position": {
-                "x": -200,
+                "x": -100,
                 "y": 110,
                 "theta": 0
             },
@@ -50,10 +50,7 @@
             "definition": "defs/scoreboard.json",
             "style": {
                 "fill": "transparent",
-                "stroke": "none",
-                "font-size": "24px",
-                "font-weight": "bold",
-                "font-family": "Arial, sans-serif"
+                "stroke": "none"
             },
             "position": {
                 "x": 0,
@@ -63,13 +60,10 @@
         },
 
         {
-            "definition": "defs/scoreboard2.json",
+            "definition": "defs/health_display.json",
             "style": {
                 "fill": "transparent",
-                "stroke": "none",
-                "font-size": "24px",
-                "font-weight": "bold",
-                "font-family": "Arial, sans-serif"
+                "stroke": "none"
             },
             "position": {
                 "x": 0,
@@ -86,7 +80,7 @@
             },
             "position": {
                 "x": 2000,
-                "y": 110,
+                "y": 420,
                 "theta": 0
             }
         },
@@ -112,7 +106,7 @@
             },
             "position": {
                 "x": 2000,
-                "y": 110,
+                "y": -50,
                 "theta": 0
             }
         },
@@ -125,7 +119,7 @@
             },
             "position": {
                 "x": 2000,
-                "y": 110,
+                "y": 260,
                 "theta": 0
             }
         },

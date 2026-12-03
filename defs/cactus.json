@@ -1,7 +1,7 @@
 {
     "name": "cactus",
     "type": "dynamic",
-    "description": "Replace this string with a description",
+    "description": "Ground obstacle.",
     "shape": [
         { "x": 0, "y": -25 },
         { "x": 10, "y": -15 },
@@ -15,6 +15,6 @@
         "rotational": 0
     },
     "sensors": [],
-    "mass": 1,    
+    "mass": 1,
     "controller": "lib/cactus.so"
 }
