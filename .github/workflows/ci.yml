@@ -1,0 +1,31 @@
+name: Enviro build and smoke test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  runner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      ENVIRO_IMAGE: klavins/enviro:v1.61@sha256:5400db038a3b41db6ebf5230a8c8016464f5c229c848cd6615d9363fa0697d57
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start Enviro
+        run: |
+          docker run --detach --name runner-smoke \
+            --publish 127.0.0.1:8765:8765 \
+            --volume "$PWD:/source" --workdir /source "$ENVIRO_IMAGE" \
+            bash -lc 'make -j2 && exec /usr/local/src/enviro/server/bin/enviro'
+      - name: Verify gameplay through Enviro
+        run: python3 tests/smoke.py --startup-timeout 420
+      - name: Print server log and remove container
+        if: always()
+        run: |
+          docker logs runner-smoke || true
+          docker rm -f runner-smoke || true
