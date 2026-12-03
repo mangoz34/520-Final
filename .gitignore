@@ -1,15 +1,10 @@
-# Compiled dynamic libraries
+# Build outputs
 lib/*.so
-*.so
-
-# Object files
+lib/*.d
 *.o
 
-# OS generated files
+# Local tooling and OS files
+__pycache__/
+.venv/
 .DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
 Thumbs.db
