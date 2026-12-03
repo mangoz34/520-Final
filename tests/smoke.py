@@ -36,7 +36,7 @@ class Runner:
         while time.monotonic() < deadline:
             try:
                 last = self.state()
-            except (URLError, TimeoutError):
+            except (URLError, ConnectionError, TimeoutError):
                 time.sleep(0.1)
                 continue
             if predicate(last):
